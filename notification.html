@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSortha: Notifications & Compliance Alerts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --primary-color: #4CAF50;
+            --accent-color: #2c3e50;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e8f5f3 0%, #d4ebe8 100%);
+        }
+        
+        /* Header Styling (Consistent with Main Dashboard) */
+        header {
+          background-color: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(5px);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+          padding: 20px 0;
+          position: sticky;
+          top: 0;
+          z-index: 50;
+        }
+        .header-container {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .logo {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .logo i {
+          font-size: 24px;
+          color: var(--primary-color);
+        }
+        .logo-text {
+          font-size: 1.5rem;
+          font-weight: bold;
+          color: var(--accent-color);
+        }
+        nav ul {
+          display: flex;
+          list-style: none;
+          gap: 20px;
+        }
+        nav a {
+            text-decoration: none;
+            color: var(--accent-color);
+            font-weight: 500;
+            transition: all 0.3s ease;
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+        nav a:hover {
+          background-color: rgba(76, 175, 80, 0.1);
+          color: var(--primary-color);
+        }
+        nav a.active {
+          background-color: var(--primary-color);
+          color: white;
+        }
+
+        /* Notification Specific Styles */
+        .notification-item {
+            transition: all 0.2s ease;
+            animation: fadeIn 0.3s ease-out;
+        }
+        .notification-item:hover {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            transform: translateY(-1px);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        /* Color Mapping */
+        .border-red-500 { border-color: #ef4444; }
+        .border-yellow-500 { border-color: #f59e0b; }
+        .border-green-500 { border-color: #10b981; }
+        .text-red-600 { color: #dc2626; }
+        .text-yellow-600 { color: #d97706; }
+        .text-green-600 { color: #059669; }
+
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <header>
+      <div class="header-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="logo">
+          <i class="fas fa-recycle"></i>
+          <div class="logo-text">EcoSortha</div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="dashboard.html" class="active">Dashboard</a></li> 
+            <li><a href="https://fuzzy-capybara-5xjqq6wv7q5246qx-8000.app.github.dev/">Analytics</a></li>
+            <li><a href="Dustbin.html">Dustbin</a></li>
+            <li><a href="routeopt.html">Route Optimization</a></li>
+            <li><a href="#">Notifications</a></li>
+            <li><a href="#">Settings</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="bg-white rounded-xl shadow-2xl p-6">
+            <h2 class="text-3xl font-bold text-gray-800 mb-2 flex items-center">
+                <i class="fas fa-bell mr-3 text-red-600"></i>
+                Compliance & Audit Notifications
+            </h2>
+            <p class="text-gray-500 mb-6 border-b pb-4">
+                Review automated alerts, critical system updates, and transaction confirmations. **All data is auditable and tracked on the Blockchain Ledger.**
+            </p>
+
+            <div id="notificationsContainer" class="space-y-4">
+                <!-- Notifications will be rendered here -->
+            </div>
+            
+            <button onclick="simulateNewAlert()" class="mt-8 w-full bg-blue-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-blue-700 transition duration-200">
+                Simulate New Compliance Alert
+            </button>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white mt-12 py-6 border-t">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-600">
+            <p>Smart Waste Management System by Team Gliders</p>
+            <p class="text-sm mt-1">© 2025 All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- DATA MODEL & LOGIC ---
+
+        function getNotificationsData() {
+            // Data is generated dynamically based on status type
+            return [
+                { time: '5m ago', type: 'ALERT', icon: 'fas fa-exclamation-triangle', color: 'red', message: "CRITICAL ALERT: Daily Log for **Mirpur Zone (Area 101)** is overdue by 24 hours. **Compliance Fine of ৳500** imposed." },
+                { time: '20m ago', type: 'AUDIT', icon: 'fas fa-eye', color: 'yellow', message: "AUDIT FLAG: **Vendor 104** payout rate is 15% below the zone average. Review Tokai fairness." },
+                { time: '1hr ago', type: 'CONFIRMATION', icon: 'fas fa-check-circle', color: 'green', message: "BLOCK CONFIRMED: **Uttara Zone (Area 102)** log of 180 kg verified and added to the immutable ledger." },
+                { time: '3hr ago', type: 'SYSTEM', icon: 'fas fa-info-circle', color: 'blue', message: "SYSTEM UPDATE: New EPR target for Type 5 plastic is effective next week. Prepare reporting." },
+                { time: 'Yesterday 5:05 PM', type: 'ALERT', icon: 'fas fa-calendar-times', color: 'red', message: "DEADLINE MISSED: Lalbagh Zone failed to submit yesterday's log before the 5 PM cutoff." },
+                { time: 'Yesterday 3:00 PM', type: 'CONFIRMATION', icon: 'fas fa-check-circle', color: 'green', message: "BLOCK CONFIRMED: Khulna West Zone log submitted successfully. Hash: 0x8f4d..." },
+                { time: '2 days ago', type: 'SYSTEM', icon: 'fas fa-cogs', color: 'blue', message: "SETTINGS UPDATED: Platform fee changed to 5%. Profit calculations adjusted." },
+            ];
+        }
+
+        function renderNotifications() {
+            const container = document.getElementById('notificationsContainer');
+            const notifications = getNotificationsData();
+            
+            const html = notifications.map(n => `
+                <div class="notification-item flex p-4 bg-gray-50 rounded-xl shadow-sm border-l-4 border-${n.color}-500">
+                    <div class="flex-shrink-0 mr-4">
+                        <i class="${n.icon} text-2xl text-${n.color}-600"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-800">${n.type} 
+                            <span class="text-xs font-normal text-gray-500 ml-2">(${n.time})</span>
+                        </p>
+                        <p class="text-sm text-gray-600 mt-1">${n.message}</p>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+        
+        function simulateNewAlert() {
+            const container = document.getElementById('notificationsContainer');
+            const newAlert = {
+                time: 'Just Now',
+                type: 'ALERT',
+                icon: 'fas fa-hand-holding-usd',
+                color: 'red',
+                message: "EMERGENCY: **Vendor 105** transaction volume reported is 500% higher than average. Possible fraudulent activity flagged. System Frozen."
+            };
+
+            const newHtml = `
+                <div class="notification-item flex p-4 bg-red-100 rounded-xl shadow-md border-l-4 border-red-700 animate-pulse">
+                    <div class="flex-shrink-0 mr-4">
+                        <i class="${newAlert.icon} text-2xl text-red-700"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-gray-800">${newAlert.type} 
+                            <span class="text-xs font-normal text-red-500 ml-2">(${newAlert.time})</span>
+                        </p>
+                        <p class="text-sm text-gray-800 mt-1">${newAlert.message}</p>
+                    </div>
+                </div>
+            `;
+            
+            // Add the new alert to the top
+            container.insertAdjacentHTML('afterbegin', newHtml);
+            // Optionally remove the pulse effect after a delay
+            setTimeout(() => {
+                const firstChild = container.firstChild;
+                if (firstChild) {
+                    firstChild.classList.remove('animate-pulse', 'bg-red-100');
+                    firstChild.classList.add('bg-gray-50');
+                }
+            }, 3000);
+        }
+
+        // Initialize on load
+        window.onload = renderNotifications;
+
+    </script>
+</body>
+</html>

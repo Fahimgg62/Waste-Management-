@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSortha: Blockchain Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;700&display=swap');
+        
+        /* --- ADDED HEADER CSS --- */
+        :root {
+            --primary-color: #4CAF50;
+            --accent-color: #2c3e50;
+        }
+
+        /* New Header Styles */
+        header {
+          background-color: rgba(255, 255, 255, 0.9);
+          backdrop-filter: blur(5px);
+          box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+          padding: 20px 0;
+          position: sticky;
+          top: 0;
+          z-index: 50;
+        }
+        .header-container {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+        }
+        .logo {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+        }
+        .logo i {
+          font-size: 24px;
+          color: var(--primary-color);
+        }
+        .logo-text {
+          font-size: 1.5rem;
+          font-weight: bold;
+          color: var(--accent-color);
+        }
+        nav ul {
+          display: flex;
+          list-style: none;
+          gap: 20px;
+        }
+        nav a {
+          text-decoration: none;
+          color: var(--accent-color);
+          font-weight: 500;
+          transition: all 0.3s ease;
+          padding: 5px 10px;
+          border-radius: 5px;
+        }
+        nav a:hover {
+          background-color: rgba(76, 175, 80, 0.1);
+          color: var(--primary-color);
+        }
+        nav a.active {
+          background-color: var(--primary-color);
+          color: white;
+        }
+        /* --- END OF ADDED HEADER CSS --- */
+
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e8f5f3 0%, #d4ebe8 100%);
+        }
+        .font-mono {
+            font-family: 'Roboto Mono', monospace;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+        .zone-item {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .zone-item:hover {
+            background-color: #10b981;
+            color: white;
+        }
+        .zone-item.active {
+            background-color: #059669;
+            color: white;
+        }
+        /* UPDATED: Renamed vendor-item to citycorp-item */
+        .citycorp-item {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .citycorp-item:hover {
+            background-color: #f0fdf4;
+        }
+        .citycorp-item.active {
+            background-color: #dcfce7;
+            border-left: 4px solid #10b981;
+        }
+        .scroll-panel::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scroll-panel::-webkit-scrollbar-thumb {
+            background-color: #10b981;
+            border-radius: 3px;
+        }
+        .ledger-block {
+            border-bottom: 1px solid #e5e7eb;
+            padding: 12px;
+            transition: background-color 0.5s ease;
+        }
+        .ledger-block:first-child {
+            background-color: #dcfce7;
+        }
+        .blockchain-chain {
+            position: relative;
+        }
+        .blockchain-chain::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981 0%, #3b82f6 50%, #8b5cf6 75%, #f59e0b 100%);
+            z-index: 0;
+        }
+        .blockchain-block {
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    
+    <header>
+      <div class="header-container max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="logo">
+          <i class="fas fa-recycle"></i>
+          <div class="logo-text">EcoSortha</div>
+        </div>
+        <nav>
+          <ul>
+            <li><a href="#" class="active">Dashboard</a></li> 
+            <li><a href="https://shiny-fishstick-qpjqqrwv59g3x95p-8000.app.github.dev/">Analytics</a></li>
+            <li><a href="Dustbin.html">Dustbin</a></li>
+            <li><a href="routeopt.html">Route Optimization</a></li>
+            <li><a href="notification.html">Notifications</a></li>
+            <li><a href="#">Settings</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <div class="bg-gradient-to-r from-green-600 to-emerald-600 rounded-2xl shadow-xl p-8 mb-8 text-white">
+            <h2 class="text-4xl font-bold mb-6">AI for a Circular Bangladesh</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="bg-white/15 backdrop-blur-md rounded-lg p-5 border border-white/20">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-bullseye text-2xl mr-3"></i>
+                        <h3 class="font-bold text-lg">Mission</h3>
+                    </div>
+                    <p class="text-sm text-white/90">To digitize the informal waste sector and optimize municipal collection for a cleaner Bangladesh.</p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-md rounded-lg p-5 border border-white/20">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-eye text-2xl mr-3"></i>
+                        <h3 class="font-bold text-lg">Vision</h3>
+                    </div>
+                    <p class="text-sm text-white/90">To establish a transparent, data-driven Circular Economy platform powered by AI and secured by Blockchain.</p>
+                </div>
+                <div class="bg-white/15 backdrop-blur-md rounded-lg p-5 border border-white/20">
+                    <div class="flex items-center mb-3">
+                        <i class="fas fa-link text-2xl mr-3"></i>
+                        <h3 class="font-bold text-lg">Blockchain Traceability</h3>
+                    </div>
+                    <p class="text-sm text-white/90">Every transaction is an immutable block ensuring transparency and auditability for EPR compliance.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Total Plastic Collected</p>
+                        <p class="text-3xl font-bold text-gray-800" id="totalPlastic">0 kg</p>
+                    </div>
+                    <div class="bg-green-100 rounded-full p-4">
+                        <i class="fas fa-trash text-3xl text-green-600"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Total Transactions</p>
+                        <p class="text-3xl font-bold text-gray-800" id="totalTransactions">0</p>
+                    </div>
+                    <div class="bg-blue-100 rounded-full p-4">
+                        <i class="fas fa-exchange-alt text-3xl text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-500 text-sm mb-1">Total Disbursed</to Tokais>
+                        <p class="text-3xl font-bold text-gray-800" id="totalDisbursed">৳0</p>
+                    </div>
+                    <div class="bg-yellow-100 rounded-full p-4">
+                        <i class="fas fa-coins text-3xl text-yellow-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-4 gap-6 mb-8">
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                        <i class="fas fa-map-marked-alt mr-2 text-green-600"></i>
+                        Select Zone
+                    </h3>
+                    <div id="zoneList" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-3">
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                            <i class="fas fa-building mr-2 text-green-600"></i>
+                            City Corporation Areas
+                        </h3>
+                        <span id="selectedZoneName" class="text-sm text-gray-500"></span>
+                    </div>
+                    <div id="cityCorpList" class="grid md:grid-cols-3 gap-4"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="text-lg font-bold text-gray-800 flex items-center">
+                        <i class="fas fa-store mr-2 text-green-600"></i>
+                        Vendors (Bhangari Shops)
+                    </h3>
+                    <span id="selectedCityCorpName" class="text-sm text-gray-500"></span>
+                </div>
+                <div id="vendorPanel" class="scroll-panel max-h-96 overflow-y-auto"></div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-chart-line mr-2 text-green-600"></i>
+                    Today's Transactions
+                </h3>
+                <div id="dailyTransactionsPanel" class="scroll-panel max-h-96 overflow-y-auto"></div>
+            </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-2 flex items-center">
+                    <i class="fas fa-upload mr-2 text-green-600"></i>
+                    Area Log Submission
+                </h3>
+                <p class="text-sm text-red-600 mb-4">⚠️ Failure to submit daily logs results in automated fines and compliance risk.</p>
+                <form id="submissionForm" onsubmit="handleSubmitData(event)">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Select Your City Corp Area</label>
+                            <select id="cityCorpSelect" class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                                </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Total Plastic Collected (Kg)</label>
+                            <input type="number" step="0.01" id="totalKg" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Total Paid to Tokais (BDT)</label>
+                            <input type="number" step="0.01" id="totalPaid" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                        </div>
+                        <button type="submit" class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 transition duration-200">
+                            Submit to Blockchain
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-xl shadow-lg p-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center">
+                    <i class="fas fa-cube mr-2 text-green-600"></i>
+                    Live Blockchain Ledger
+                </h3>
+                <div id="blockchainLedger" class="scroll-panel max-h-96 overflow-y-auto bg-gray-50 rounded-lg p-4 font-mono text-xs"></div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-gray-800 to-gray-900 rounded-xl shadow-2xl p-8 text-white">
+            <h3 class="text-2xl font-bold mb-8 text-center flex items-center justify-center">
+                <i class="fas fa-cubes mr-3"></i>Blockchain Traceability System
+            </h3>
+            <div class="blockchain-chain flex justify-between items-center py-8 px-4">
+                <div class="blockchain-block text-center">
+                    <div class="bg-green-600 w-20 h-20 rounded-xl flex items-center justify-center mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-user text-3xl"></i>
+                    </div>
+                    <p class="text-sm font-semibold">Tokai Collects</p>
+                </div>
+                <div class="blockchain-block text-center">
+                    <div class="bg-blue-600 w-20 h-20 rounded-xl flex items-center justify-center mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-store text-3xl"></i>
+                    </div>
+                    <p class="text-sm font-semibold">Vendor Purchases</p>
+                </div>
+                <div class="blockchain-block text-center">
+                    <div class="bg-purple-600 w-20 h-20 rounded-xl flex items-center justify-center mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-industry text-3xl"></i>
+                    </div>
+                    <p class="text-sm font-semibold">Recycler Processes</p>
+                </div>
+                <div class="blockchain-block text-center">
+                    <div class="bg-yellow-600 w-20 h-20 rounded-xl flex items-center justify-center mb-3 mx-auto shadow-lg">
+                        <i class="fas fa-lock text-3xl"></i>
+                    </div>
+                    <p class="text-sm font-semibold">Block Verified</p>
+                </div>
+            </div>
+            <p class="text-center text-sm text-gray-300 mt-4">
+                Every transaction is recorded as an immutable block, ensuring complete transparency and compliance with Extended Producer Responsibility (EPR) regulations.
+            </p>
+        </div>
+    </main>
+
+    <footer class="bg-white mt-12 py-6 border-t">
+        <div class="max-w-7xl mx-auto px-4 text-center text-gray-600">
+            <p>Smart Waste Management System by Team Gliders</p>
+            <p class="text-sm mt-1">© 2025 All Rights Reserved</p>
+        </div>
+    </footer>
+
+    <script>
+        // --- START OF UPDATED SCRIPT ---
+
+        // CONSTANTS
+        const PLATFORM_FEE_PERCENT = 0.05;
+        const TOKAI_BUY_RATE_PER_KG = 25;
+        const VENDOR_SELL_RATE_PER_KG = 40;
+
+        // HELPERS
+        function isToday(isoTimestamp) {
+            if (!isoTimestamp) return false;
+            const date = new Date(isoTimestamp);
+            const today = new Date();
+            return date.getDate() === today.getDate() &&
+                   date.getMonth() === today.getMonth() &&
+                   date.getFullYear() === today.getFullYear();
+        }
+
+        function generateFakeHash() {
+            return '0x' + [...Array(40)].map(() => Math.floor(Math.random() * 16).toString(16)).join('');
+        }
+
+        // DATA MODEL
+        const YESTERDAY = new Date(new Date().setDate(new Date().getDate() - 1)).toISOString();
+
+        let DATA = {
+            zones: [
+                { id: 1, name: "Dhaka North (DNCC)" },
+                { id: 2, name: "Dhaka South (DSCC)" },
+                { id: 3, name: "Khulna City (KCC)" },
+                { id: 4, name: "Chittagong (CCC)" }
+            ],
+            // **UPDATED**: Renamed from 'vendors'
+            cityCorps: [
+                { id: 101, zoneId: 1, name: "Mirpur Zone", lastUpdate: YESTERDAY },
+                { id: 102, zoneId: 1, name: "Uttara Zone", lastUpdate: new Date().toISOString() },
+                { id: 103, zoneId: 1, name: "Mohammadpur Zone", lastUpdate: YESTERDAY },
+                { id: 104, zoneId: 2, name: "Jatrabari Zone", lastUpdate: YESTERDAY },
+                { id: 105, zoneId: 2, name: "Lalbagh Zone", lastUpdate: new Date().toISOString() },
+                { id: 106, zoneId: 2, name: "Motijheel Zone", lastUpdate: YESTERDAY },
+                { id: 107, zoneId: 3, name: "Khulna West Zone", lastUpdate: new Date().toISOString() },
+                { id: 108, zoneId: 3, name: "Rupsha Zone", lastUpdate: YESTERDAY },
+                { id: 109, zoneId: 4, name: "Agrabad Zone", lastUpdate: YESTERDAY },
+                { id: 110, zoneId: 4, name: "Port Area Zone", lastUpdate: new Date().toISOString() }
+            ],
+            // **UPDATED**: Renamed from 'tokais', now links to 'cityCorpId'
+            vendors: [
+                { vendorId: 1001, cityCorpId: 101, name: "Mirpur Bhangari Hub", collectedDailyKg: 150, amountPaidBDT: 3750 },
+                { vendorId: 1002, cityCorpId: 101, name: "Shah Ali Traders", collectedDailyKg: 110, amountPaidBDT: 2750 },
+                { vendorId: 1003, cityCorpId: 102, name: "Uttara Eco Traders", collectedDailyKg: 95, amountPaidBDT: 2375 },
+                { vendorId: 1004, cityCorpId: 102, name: "Fatema Khatun Waste", collectedDailyKg: 85, amountPaidBDT: 2125 },
+                { vendorId: 1005, cityCorpId: 103, name: "Mohammadpur Recyclers", collectedDailyKg: 200, amountPaidBDT: 5000 },
+                { vendorId: 1006, cityCorpId: 104, name: "Firoza Akter Waste", collectedDailyKg: 180, amountPaidBDT: 4500 },
+                { vendorId: 1007, cityCorpId: 104, name: "Jamil Mia Hub", collectedDailyKg: 70, amountPaidBDT: 1750 },
+                { vendorId: 1008, cityCorpId: 105, name: "Purnima Rani Traders", collectedDailyKg: 130, amountPaidBDT: 3250 },
+                { vendorId: 1009, cityCorpId: 105, name: "Habib Rahman Center", collectedDailyKg: 145, amountPaidBDT: 3625 },
+                { vendorId: 1010, cityCorpId: 107, name: "Ayesha Siddika Waste", collectedDailyKg: 120, amountPaidBDT: 3000 },
+                { vendorId: 1011, cityCorpId: 107, name: "Mizan Ali Aggregator", collectedDailyKg: 105, amountPaidBDT: 2625 },
+                { vendorId: 1012, cityCorpId: 110, name: "Rashid Miah Port", collectedDailyKg: 160, amountPaidBDT: 4000 }
+            ]
+            // Note: Tokai data is now represented by the vendors' daily collection fields
+        };
+
+        let blockchainLedger = [
+            { hash: generateFakeHash(), timestamp: new Date().toISOString(), type: 'AREA_DAILY_LOG', data: 'Area 102 submitted 180kg / 4500 BDT' },
+            { hash: generateFakeHash(), timestamp: YESTERDAY, type: 'AREA_DAILY_LOG', data: 'Area 105 submitted 275kg / 6875 BDT' },
+            { hash: generateFakeHash(), timestamp: YESTERDAY, type: 'SYSTEM_AUDIT', data: 'Compliance check passed for Zone 1' }
+        ];
+
+        // STATE
+        let currentZoneId = 1;
+        let selectedCityCorpId = null; // **UPDATED**: Renamed from selectedVendorId
+
+        // RENDER FUNCTIONS
+        function updateStatistics() {
+            // **UPDATED**: Data source is now DATA.vendors
+            const totalPlastic = DATA.vendors.reduce((sum, v) => sum + v.collectedDailyKg, 0);
+            const totalTransactions = DATA.vendors.length + blockchainLedger.length;
+            const totalDisbursed = DATA.vendors.reduce((sum, v) => sum + v.amountPaidBDT, 0);
+
+            document.getElementById('totalPlastic').textContent = totalPlastic.toLocaleString() + ' kg';
+            document.getElementById('totalTransactions').textContent = totalTransactions;
+            document.getElementById('totalDisbursed').textContent = '৳' + totalDisbursed.toLocaleString();
+        }
+
+        function renderZones() {
+            const html = DATA.zones.map(zone => `
+                <div class="zone-item p-3 rounded-lg border border-gray-200 ${currentZoneId === zone.id ? 'active' : ''}" 
+                     onclick="selectZone(${zone.id})">
+                    <div class="flex items-center justify-between">
+                        <span class="font-semibold text-sm">${zone.name}</span>
+                        <i class="fas fa-chevron-right text-xs"></i>
+                    </div>
+                    <div class="text-xs mt-1 opacity-75">
+                        ${DATA.cityCorps.filter(c => c.zoneId === zone.id).length} areas
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('zoneList').innerHTML = html;
+        }
+
+        // **UPDATED**: Renamed from renderVendors
+        function renderCityCorps() {
+            const cityCorps = DATA.cityCorps.filter(c => c.zoneId === currentZoneId);
+            const zone = DATA.zones.find(z => z.id === currentZoneId);
+            document.getElementById('selectedZoneName').textContent = zone ? `Zone: ${zone.name}` : '';
+
+            if (cityCorps.length === 0) {
+                document.getElementById('cityCorpList').innerHTML = '<p class="text-gray-500 text-center col-span-3">No areas in this zone</p>';
+                return;
+            }
+
+            const html = cityCorps.map(cityCorp => {
+                const isCompliant = isToday(cityCorp.lastUpdate);
+                const statusBadge = isCompliant
+                    ? '<span class="px-2 py-1 text-xs font-semibold bg-green-500 text-white rounded-full">✓ Verified</span>'
+                    : '<span class="px-2 py-1 text-xs font-semibold bg-red-500 text-white rounded-full">⚠ Pending</span>';
+                
+                return `
+                <div class="citycorp-item p-4 rounded-lg border border-gray-200 ${selectedCityCorpId === cityCorp.id ? 'active' : ''}" 
+                     onclick="selectCityCorp(${cityCorp.id})">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-gray-800 text-sm">${cityCorp.name}</h4>
+                        <i class="fas fa-building text-green-600"></i>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        ${statusBadge}
+                        <span class="text-xs text-gray-500">${DATA.vendors.filter(v => v.cityCorpId === cityCorp.id).length} Vendors</span>
+                    </div>
+                </div>
+            `}).join('');
+            // **UPDATED**: Renders to new ID
+            document.getElementById('cityCorpList').innerHTML = html;
+        }
+
+        // **UPDATED**: Renamed from renderTokais
+        function renderVendors() {
+            if (!selectedCityCorpId) {
+                document.getElementById('vendorPanel').innerHTML = '<p class="text-center text-gray-500 mt-8">Select a city corp area to view vendors</p>';
+                return;
+            }
+
+            const cityCorp = DATA.cityCorps.find(c => c.id === selectedCityCorpId);
+            const vendors = DATA.vendors.filter(v => v.cityCorpId === selectedCityCorpId);
+            document.getElementById('selectedCityCorpName').textContent = cityCorp ? `Area: ${cityCorp.name}` : '';
+
+            if (vendors.length === 0) {
+                document.getElementById('vendorPanel').innerHTML = '<p class="text-center text-gray-500 mt-8">No vendors in this area</p>';
+                return;
+            }
+
+            const html = vendors.map((vendor, i) => `
+                <div class="p-4 mb-3 bg-gradient-to-br from-green-50 to-white rounded-lg border-l-4 border-green-500 fade-in" style="animation-delay: ${i * 0.1}s">
+                    <div class="flex justify-between items-start mb-2">
+                        <p class="text-sm font-bold text-gray-800">${vendor.name}</p>
+                        <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Active</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-gray-600 mt-2">
+                        <span>Collected: <strong class="text-green-700">${vendor.collectedDailyKg} kg</strong></span>
+                        <span>Paid: <strong class="text-green-700">৳${vendor.amountPaidBDT}</strong></span>
+                    </div>
+                </div>
+            `).join('');
+            document.getElementById('vendorPanel').innerHTML = html;
+        }
+
+        // **NEW**: Replaced renderProfitCalculator
+        function renderDailyTransactions() {
+            const dailyBlocks = blockchainLedger.filter(block => isToday(block.timestamp));
+
+            if (dailyBlocks.length === 0) {
+                document.getElementById('dailyTransactionsPanel').innerHTML = '<p class="text-center text-gray-500 mt-4">No transactions submitted today.</p>';
+                return;
+            }
+
+            const html = dailyBlocks.map(block => `
+                <div class="p-4 mb-3 bg-gray-50 rounded-lg border-l-4 border-blue-500 fade-in">
+                    <p class="text-sm font-bold text-gray-800">${block.type}</p>
+                    <p class="text-xs text-gray-600 mb-2">${new Date(block.timestamp).toLocaleTimeString()}</p>
+                    <p class="text-xs font-mono text-blue-700">${block.data}</p>
+                </div>
+            `).join('');
+            
+            document.getElementById('dailyTransactionsPanel').innerHTML = `
+                <p class="text-sm text-gray-600 mb-4">A total of <strong class="text-lg text-green-600">${dailyBlocks.length}</strong> transactions have been added to the ledger today.</p>
+                ${html}
+            `;
+        }
+
+        // **UPDATED**: Renamed from renderVendorDropdown
+        function renderCityCorpDropdown() {
+            const html = DATA.cityCorps.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            document.getElementById('cityCorpSelect').innerHTML = html;
+        }
+        
+        function renderBlockchainLedger() {
+            const html = blockchainLedger.map(block => `
+                <div class="ledger-block">
+                    <p class="text-blue-600">Hash: <span class="text-gray-600">${block.hash.substring(0, 30)}...</span></p>
+                    <p class="text-gray-700">Timestamp: <span class="text-gray-600">${new Date(block.timestamp).toLocaleString()}</span></p>
+                    <p class="text-green-700 font-semibold">Type: <span class="text-gray-800 font-normal">${block.type}</span></p>
+                    <p class="text-green-700 font-semibold">Data: <span class="text-gray-800 font-normal">${block.data}</span></p>
+                </div>
+            `).join('');
+            document.getElementById('blockchainLedger').innerHTML = html;
+        }
+
+        // EVENT HANDLERS
+        function selectZone(zoneId) {
+            currentZoneId = zoneId;
+            selectedCityCorpId = null; // **UPDATED**
+            updateDashboard();
+        }
+
+        // **UPDATED**: Renamed from selectVendor
+        function selectCityCorp(cityCorpId) {
+            selectedCityCorpId = cityCorpId;
+            updateDashboard(); // This will re-render city corps (to show active) and render vendors
+        }
+
+        function handleSubmitData(event) {
+            event.preventDefault();
+            const form = event.target;
+            // **UPDATED**: IDs and variable names
+            const cityCorpId = parseInt(document.getElementById('cityCorpSelect').value);
+            const totalKg = parseFloat(document.getElementById('totalKg').value);
+            const totalPaid = parseFloat(document.getElementById('totalPaid').value);
+
+            if (isNaN(cityCorpId) || isNaN(totalKg) || isNaN(totalPaid)) {
+                alert("Please fill in all fields with valid numbers.");
+                return;
+            }
+
+            // 1. Update City Corp Compliance Status
+            const cityCorp = DATA.cityCorps.find(c => c.id === cityCorpId);
+            if (cityCorp) {
+                cityCorp.lastUpdate = new Date().toISOString();
+            }
+            
+            // 2. Add a new *SIMULATED* Vendor entry
+            DATA.vendors.push({
+                vendorId: Math.floor(Math.random() * 10000),
+                cityCorpId: cityCorpId, // Links to the city corp
+                name: `Daily Log Summary (${new Date().toLocaleTimeString()})`,
+                collectedDailyKg: totalKg,
+                amountPaidBDT: totalPaid
+            });
+
+            // 3. Add block to ledger
+            const blockData = `Area ${cityCorpId} submitted ${totalKg}kg / ৳${totalPaid} BDT`;
+            addBlockToLedger('AREA_DAILY_LOG', blockData);
+
+            // 4. Reset form and refresh dashboard
+            form.reset();
+            updateDashboard();
+            
+            // 5. Show a confirmation
+            const submitBtn = form.querySelector('button');
+            submitBtn.innerHTML = '<i class="fas fa-check-circle mr-2"></i> Success!';
+            submitBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            submitBtn.classList.add('bg-blue-600');
+            setTimeout(() => {
+                submitBtn.innerHTML = 'Submit to Blockchain';
+                submitBtn.classList.remove('bg-blue-600');
+                submitBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            }, 2000);
+        }
+        
+        function addBlockToLedger(type, data) {
+            const newBlock = {
+                hash: generateFakeHash(),
+                timestamp: new Date().toISOString(),
+                type: type,
+                data: data,
+            };
+            blockchainLedger.unshift(newBlock); // Add to the top
+        }
+
+        // MASTER UPDATE FUNCTION
+        function updateDashboard() {
+            updateStatistics();
+            renderZones();
+            renderCityCorps(); // **UPDATED**
+            renderVendors();   // **UPDATED**
+            renderDailyTransactions(); // **UPDATED**
+            renderBlockchainLedger();
+            renderCityCorpDropdown(); // **UPDATED**
+        }
+
+        // Initialize
+        window.onload = updateDashboard;
+
+    </script>
+</body>
+</html>
